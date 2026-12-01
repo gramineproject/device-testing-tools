@@ -265,7 +265,12 @@ static void module_cleanup(void) {
 }
 
 /* TODO: for some reason does not work. It runs successfully, but perms stay 0600. */
+#if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 2, 0)
+static int gramine_test_dev_change_perms_uevent(const struct device* dev,
+                                                struct kobj_uevent_env* env) {
+#else
 static int gramine_test_dev_change_perms_uevent(struct device* dev, struct kobj_uevent_env* env) {
+#endif
     /* Let everyone use this device. */
     return add_uevent_var(env, "DEVMODE=%#o", 0666);
 }
