@@ -58,7 +58,15 @@ insert_modules.sh:
 $(INITRAMFS_DIR)/insert_modules.sh: insert_modules.sh $(INITRAMFS_DIR)/bin/busybox
 	mkdir -p $(INITRAMFS_DIR)/modules
 	cp -t $(INITRAMFS_DIR)/modules $(shell sed 's/insmod//' $< 2>/dev/null) || true
-	sed 's/insmod \(.*\)\//insmod \/modules\//' $< > $@
+	# busybox insmod can't load compressed modules (e.g. Ubuntu's .ko.zst), so decompress them
+	cd $(INITRAMFS_DIR)/modules && for f in *.ko.*; do \
+		case "$$f" in \
+			*.ko.zst) zstd -dqf --rm "$$f" ;; \
+			*.ko.xz)  xz -df "$$f" ;; \
+			*.ko.gz)  gzip -df "$$f" ;; \
+		esac || exit 1; \
+	done
+	sed -e 's/insmod \(.*\)\//insmod \/modules\//' -e 's/\.ko\.\(zst\|xz\|gz\)/.ko/' $< > $@
 
 initramfs.cpio.gz: $(addprefix $(INITRAMFS_DIR)/,$(INIT_FILES)) $(INITRAMFS_DIR)/insert_modules.sh
 	cd $(INITRAMFS_DIR) && find . | cpio -o -H newc -R +0:+0 | gzip -9 > ../$@
