@@ -17,4 +17,4 @@ exec qemu-system-x86_64 \
     -device virtio-rng-pci \
     -virtfs local,path=/,id=hostfs,mount_tag=hostfs,security_model=none,readonly=on \
     -object memory-backend-epc,id=epc_mem,size=64M,prealloc=on \
-    -M sgx-epc.0.memdev=epc_mem
+    -M sgx-epc.0.memdev=epc_mem,sgx-epc.0.node=0
