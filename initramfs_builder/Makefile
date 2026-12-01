@@ -23,6 +23,8 @@ $(BUSYBOX_SRC_DIR)/.config: $(BUSYBOX_SRC_DIR)/.unpacked
 	$(MAKE) -C $(BUSYBOX_SRC_DIR) clean
 	$(MAKE) -C $(BUSYBOX_SRC_DIR) defconfig
 	sed -e 's/.*CONFIG_STATIC is not set.*/CONFIG_STATIC=y/' -i $@
+	# `tc` uses CBQ definitions removed from Linux 6.8 UAPI headers; the VM doesn't need it
+	sed -e 's/^CONFIG_TC=y/# CONFIG_TC is not set/' -i $@
 
 $(BUSYBOX_SRC_DIR)/busybox: $(BUSYBOX_SRC_DIR)/.config
 	$(MAKE) -C $(BUSYBOX_SRC_DIR)
